@@ -1,0 +1,76 @@
+<script>
+  // ====== CONFIG ======
+  const onionStages = [
+    "onion_stage0.png", // สเตจ 0
+    "onion_stage1.png", // สเตจ 1
+    "onion_stage2.png", // สเตจ 2
+    "onion_stage3.png"  // สเตจ 3 (โตเต็มที่ก่อนเปลี่ยนสกิน)
+  ];
+
+  // สกินหัวหอม 6 แบบ
+  const dressedOnions = [
+    "love_onion.png",
+    "rainbow_onion.png",
+    "student_onion.png",
+    "thai_onion.png",
+    "cat_onion.png",
+    "christmas_onion.png"
+  ];
+
+  const waterImg = "watering_can.png";
+  const waterPerStage = 5;
+
+  // ====== GAME STATE ======
+  let currentStage = 0;
+  let waterCount = 0;
+  let totalScore = 0;
+
+  const onionEl = document.getElementById("onion");
+  const waterEl = document.getElementById("water");
+  const meterBar = document.getElementById("meterBar");
+  const scoreEl = document.getElementById("score");
+  const stageDisplay = document.getElementById("stageDisplay");
+
+  onionEl.src = onionStages[currentStage];
+  waterEl.src = waterImg;
+  updateUI();
+
+  function updateUI() {
+    meterBar.style.width = (waterCount / waterPerStage) * 100 + "%";
+    scoreEl.textContent = totalScore;
+    stageDisplay.textContent = currentStage + " / " + (onionStages.length - 1);
+  }
+
+  function pulseOnion() {
+    onionEl.style.transform = "scale(1.07)";
+    setTimeout(() => onionEl.style.transform = "scale(1)", 160);
+  }
+
+  function waterAction() {
+    waterCount++;
+    totalScore++;
+    pulseOnion();
+
+    if (waterCount >= waterPerStage) {
+      waterCount = 0;
+      if (currentStage < onionStages.length - 1) {
+        currentStage++;
+        onionEl.src = onionStages[currentStage];
+        if (currentStage === onionStages.length - 1) {
+          setTimeout(() => {
+            const rnd = Math.floor(Math.random() * dressedOnions.length);
+            onionEl.src = dressedOnions[rnd];
+            totalScore += 10;
+          }, 300);
+        }
+      } else {
+        const rnd = Math.floor(Math.random() * dressedOnions.length);
+        onionEl.src = dressedOnions[rnd];
+        totalScore += 5;
+      }
+    }
+    updateUI();
+  }
+
+  waterEl.addEventListener("click", waterAction);
+</script>
